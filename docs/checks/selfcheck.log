@@ -1,4 +1,5 @@
-﻿AC  | 状态项                       | 期望值                     | 实测值                     | 证据文件                                                                            
+﻿# 命令: python tools/selfcheck.py --write
+AC  | 状态项                       | 期望值                     | 实测值                     | 证据文件                                                                            
 ----+---------------------------+-------------------------+-------------------------+---------------------------------------------------------------------------------
 AC1 | 带括号说明的表头命中目标字段            | mobile                  | mobile                  | tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field         
 AC1 | 首尾空格表头命中同一字段              | mobile                  | mobile                  | tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field         
@@ -27,3 +28,5 @@ AC1-反向 | 无语义表头不会被误配                   | 0               
 AC5-反向 | 11 条编号步骤判定超限                 | >10               | 11>10             | tools/selfcheck.py
 
 已写入 E:\AI接单\Clawhunt-4\delivery\work\3033\repo\docs\checks\ac-states.log 与 E:\AI接单\Clawhunt-4\delivery\work\3033\repo\docs\checks\reverse-control.log
+# 退出码: 0
+

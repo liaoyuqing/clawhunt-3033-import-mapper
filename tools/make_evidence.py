@@ -41,7 +41,7 @@ def read(name: str) -> list[str]:
 
 def pytest_summary() -> list[str]:
     lines = read("pytest.log")
-    picked = [line for line in lines if line.startswith("EXIT=") or " passed" in line]
+    picked = [line for line in lines if line.startswith("EXIT=") or "退出码" in line or " passed" in line]
     return picked[-3:]
 
 
@@ -80,6 +80,22 @@ def draw_table(lines: list[str], title: str, subtitle: str, out: Path) -> dict:
     return {"file": out.name, "width": image.width, "height": image.height, "bytes": out.stat().st_size}
 
 
+def pick_red_sections(lines: list[str]) -> list[str]:
+    """每个 AC 段只留：破坏点、命令、两行断言摘录、变红结论——其余 pytest 噪声丢掉。"""
+    picked: list[str] = []
+    for line in lines:
+        text = line.strip()
+        if text.startswith("[") and "破坏" in text:
+            picked.append(text)
+        elif text.startswith("命令"):
+            picked.append(text)
+        elif text.startswith("E ") and sum(1 for item in picked[-4:] if item.startswith("E ")) < 2:
+            picked.append(text)
+        elif text.startswith("[变红 OK]") or text.startswith("变红 AC 数"):
+            picked.append(text)
+    return picked
+
+
 def main() -> int:
     ac_lines = read("ac-states.log")
     ac_body = [line for line in ac_lines if line.strip().startswith("AC")]
@@ -98,9 +114,9 @@ def main() -> int:
         SHOTS / "reverse-control.png",
     ))
     red = [line for line in read("red-control.log") if line.strip()]
-    red_picked = [line for line in red if line.startswith(("[AC", "[变红", "变红 AC", "命令")) or "[变红" in line]
+    red_picked = pick_red_sections(red)
     made.append(draw_table(
-        [re.sub(r"\s+", " ", line).strip() for line in red_picked[:20]],
+        [re.sub(r"\s+", " ", line).strip() for line in red_picked],
         "破坏性对照卡 · 改坏实现后跑真实 pytest",
         "临时副本里对源码做一处最小破坏，对应 AC 用例必须变红；下面是原始输出摘录",
         SHOTS / "red-control.png",
