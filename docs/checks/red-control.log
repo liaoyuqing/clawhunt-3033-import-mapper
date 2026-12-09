@@ -9,7 +9,7 @@
        tests\test_match_columns.py:30: AssertionError
        =========================== short test summary info ===========================
        FAILED tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field
-       1 failed in 0.62s
+       1 failed in 0.35s
 [变红 OK] AC1 断言失败，说明检查抓得住
 ------------------------------------------------------------------------------
 [AC2] 破坏：让 missing_required 永远为空（app/imports/mapper.py）
@@ -21,7 +21,7 @@
        tests\test_match_columns.py:64: AssertionError
        =========================== short test summary info ===========================
        FAILED tests/test_match_columns.py::test_ac2_missing_required_lists_field_name
-       1 failed in 0.61s
+       1 failed in 0.38s
 [变红 OK] AC2 断言失败，说明检查抓得住
 ------------------------------------------------------------------------------
 [AC3] 破坏：去掉注册表的重复登记检查（app/imports/mapper.py）
@@ -33,7 +33,7 @@
        tests\test_registry.py:78: Failed
        =========================== short test summary info ===========================
        FAILED tests/test_registry.py::test_ac3_duplicate_registration_raises - Faile...
-       1 failed in 0.61s
+       1 failed in 0.33s
 [变红 OK] AC3 断言失败，说明检查抓得住
 ------------------------------------------------------------------------------
 [AC4] 破坏：让别名永远压过批次级 override（app/imports/mapper.py）
@@ -45,7 +45,7 @@
        tests\test_match_columns.py:98: KeyError
        =========================== short test summary info ===========================
        FAILED tests/test_match_columns.py::test_ac4_override_beats_alias - KeyError:...
-       1 failed in 0.73s
+       1 failed in 0.34s
 [变红 OK] AC4 断言失败，说明检查抓得住
 ------------------------------------------------------------------------------
 [AC5] 破坏：往 README 步骤里注入第 11 条（README.md）
@@ -57,7 +57,7 @@
        tests\test_readme_steps.py:50: AssertionError
        =========================== short test summary info ===========================
        FAILED tests/test_readme_steps.py::test_ac5_steps_within_ten_lines - Assertio...
-       1 failed in 1.23s
+       1 failed in 0.30s
 [变红 OK] AC5 断言失败，说明检查抓得住
 ------------------------------------------------------------------------------
 变红 AC 数：5 / 5
