@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import threading
 from typing import Any, Mapping
 
 from app.imports.mapper import (
@@ -21,13 +22,19 @@ _MOBILE_SEPARATORS = re.compile(r"[\s\-()（）]")
 
 
 class DemoMemberStore:
-    """内存版目标表，替代真实 PostgreSQL 业务表；按自然键去重。"""
+    """内存版目标表，替代真实 PostgreSQL 业务表；按自然键去重。
+
+    ``lock`` 保护"读 existing -> 算 op -> 写"这组 check-then-act：同一进程内多个线程
+    并发 upsert 同一自然键时不会交错。真实业务表由 PostgreSQL 的唯一索引与
+    ``INSERT ... ON CONFLICT DO UPDATE`` 保证同样的原子性，不依赖应用层。
+    """
 
     table_name = "demo_member"
 
     def __init__(self) -> None:
         self.rows: dict[str, dict[str, Any]] = {}
         self.seq = 0
+        self.lock = threading.RLock()
 
     def get(self, key: str) -> dict[str, Any] | None:
         row = self.rows.get(key)
@@ -180,12 +187,19 @@ class DemoMapper(BaseMapper):
         return f"{mobile}|{name}"
 
     def upsert(self, session: Any, cleaned: Mapping[str, Any]) -> ChangeRecord:
-        """按自然键写入内存目标表，返回新增或更新记录。"""
+        """按自然键写入内存目标表，返回新增或更新记录。
+
+        "读 existing -> 判断 insert/update -> 写"三步在同一把锁内完成，避免并发交错。
+        真实库实现把这一步换成 ``INSERT ... ON CONFLICT (natural_key) DO UPDATE``，
+        原子性交给数据库。
+        """
         key = self.natural_key(cleaned)
         payload = {name: cleaned.get(name) for name in self.field_names}
-        before = self.store.put(key, payload)
-        op = "insert" if before is None else "update"
-        row = self.store.get(key) or {}
+        with self.store.lock:
+            before = self.store.get(key)
+            op = "insert" if before is None else "update"
+            self.store.put(key, payload)
+            row = self.store.get(key) or {}
         if session is not None:
             session.add({"table": self.target_table, "row": row})
             session.flush()

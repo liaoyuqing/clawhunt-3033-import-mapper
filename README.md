@@ -29,7 +29,7 @@ python -m venv .venv
 python -m pytest -q
 ```
 
-预期输出末行：`92 passed in <秒>`，退出码 0（实测末行与耗时见 `docs/checks/pytest.log`，条数以该日志为准）。
+预期输出末行：`95 passed in <秒>`，退出码 0（实测末行与耗时见 `docs/checks/pytest.log`，条数以该日志为准）。
 只跑某一类用例：
 
 ```bash
@@ -72,8 +72,10 @@ python -m pytest tests/test_readme_steps.py -q       # AC5 文档步骤数
 
 表头与别名都先做同一套五步规范化：去首尾空格 → 全角转半角（NFKC）→ 去掉括号及括号内说明 →
 去空白与标点 → 转小写。因此「联系电话（手机）」「 联系电话 (手机) 」「联系电话」落在同一个目标字段上。
-匹配结果是三段式：`matched`（目标字段 → 命中列名）、`unmatched`（表头里没匹配上的）、
-`missing_required`（必填字段在 `matched` 里缺失的字段名）。
+匹配结果四个列表：`matched`（目标字段 → 命中列名）、`unmatched`（**确实没有对应目标字段**的列）、
+`duplicate_columns`（归一后与已选列**重复**的第二种写法，同时附 `duplicate_header` warning）、
+`missing_required`（必填字段在 `matched` 里缺失的字段名）。`ok` 要求三个缺口列表全空——
+重复列同样阻断就绪，避免同一目标字段被两列重复写入。
 
 `mapping_override` 是批次级覆盖，语义为「原始列名 → 目标字段」，**优先于别名**：先按原始列名精确命中，
 再按规范化后的列名命中，剩下的列才走别名。写入用 `apply_override(batch, {...}, mapper)`，

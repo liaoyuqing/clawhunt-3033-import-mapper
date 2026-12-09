@@ -1,5 +1,4 @@
-﻿# 命令: python tools/red_control.py
-反向对照：改坏实现后跑真实 pytest，确认对应 AC 用例会红
+﻿反向对照：改坏实现后跑真实 pytest，确认对应 AC 用例会红
 ==============================================================================
 [AC1] 破坏：把五步规范化退化成只去首尾空格（app/imports/mapper.py）
        命令：python -m pytest tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field -q   EXIT=1   断言失败=True
@@ -10,7 +9,7 @@
        tests\test_match_columns.py:30: AssertionError
        =========================== short test summary info ===========================
        FAILED tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field
-       1 failed in 0.29s
+       1 failed in 0.22s
 [变红 OK] AC1 断言失败，说明检查抓得住
 ------------------------------------------------------------------------------
 [AC2] 破坏：让 missing_required 永远为空（app/imports/mapper.py）
@@ -19,10 +18,10 @@
        E
        E         Right contains one more item: 'mobile'
        E         Use -v to get more diff
-       tests\test_match_columns.py:64: AssertionError
+       tests\test_match_columns.py:80: AssertionError
        =========================== short test summary info ===========================
        FAILED tests/test_match_columns.py::test_ac2_missing_required_lists_field_name
-       1 failed in 0.28s
+       1 failed in 0.21s
 [变红 OK] AC2 断言失败，说明检查抓得住
 ------------------------------------------------------------------------------
 [AC3] 破坏：去掉注册表的重复登记检查（app/imports/mapper.py）
@@ -34,7 +33,7 @@
        tests\test_registry.py:78: Failed
        =========================== short test summary info ===========================
        FAILED tests/test_registry.py::test_ac3_duplicate_registration_raises - Faile...
-       1 failed in 0.21s
+       1 failed in 0.20s
 [变红 OK] AC3 断言失败，说明检查抓得住
 ------------------------------------------------------------------------------
 [AC4] 破坏：让别名永远压过批次级 override（app/imports/mapper.py）
@@ -43,10 +42,10 @@
        >       assert overridden.matched["company_name"] == "联系电话"
        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
        E       KeyError: 'company_name'
-       tests\test_match_columns.py:98: KeyError
+       tests\test_match_columns.py:114: KeyError
        =========================== short test summary info ===========================
        FAILED tests/test_match_columns.py::test_ac4_override_beats_alias - KeyError:...
-       1 failed in 0.35s
+       1 failed in 0.23s
 [变红 OK] AC4 断言失败，说明检查抓得住
 ------------------------------------------------------------------------------
 [AC5] 破坏：往 README 步骤里注入第 11 条（README.md）
@@ -54,13 +53,35 @@
        >       assert len(steps) <= 10, f"新增映射器步骤为 {len(steps)} 条，超过 10 条上限"
        E       AssertionError: 新增映射器步骤为 11 条，超过 10 条上限
        E       assert 11 <= 10
-       E        +  where 11 = len(['1. 在 `app/imports/mappers/` 新建模块，例如 `contract.py`。', '2. 继承 `BaseMapper`，写 `source_type`（唯一，如 `contract_ledger`）与 `v...名（带括号说明的写法也可以直接写）。', '5. 实现 `map_row`：把原始行投影成目标字段字典，键缺省填 `None`。', '6. 实现 `clean`：返回 `(清洗后的字典, 问题列表)`，只做可机械化的规整。', ...])
+       E        +  where 11 = len(['1. `source_type`：在 `app/imports/mappers/` 新建模块（如 `contract.py`），继承 `BaseMapper` 并写唯一来源类型，如 `contract_ledger`。', '2. ...号说明的写法可直接写。', '5. `map_row(raw)`：把原始行投影成目标字段字典，键缺省填 `None`。', '6. `clean(mapped)`：返回 `(清洗后的字典, 问题列表)`，只做可机械化的规整。', ...])
        tests\test_readme_steps.py:50: AssertionError
        =========================== short test summary info ===========================
        FAILED tests/test_readme_steps.py::test_ac5_steps_within_ten_lines - Assertio...
-       1 failed in 0.33s
+       1 failed in 0.20s
 [变红 OK] AC5 断言失败，说明检查抓得住
 ------------------------------------------------------------------------------
-变红 AC 数：5 / 5
-# 退出码: 0
-
+[AC1] 破坏：把重复列又塞回 unmatched（app/imports/mapper.py）
+       命令：python -m pytest tests/test_match_columns.py::test_ac1_plain_and_bracket_headers_share_one_field -q   EXIT=1   断言失败=True
+       E       AssertionError: assert [] == [' 联系 电话 （ 手机 ）']
+       E
+       E         Right contains one more item: ' 联系 电话 （ 手机 ）'
+       E         Use -v to get more diff
+       tests\test_match_columns.py:39: AssertionError
+       =========================== short test summary info ===========================
+       FAILED tests/test_match_columns.py::test_ac1_plain_and_bracket_headers_share_one_field
+       1 failed in 0.21s
+[变红 OK] AC1 断言失败，说明检查抓得住
+------------------------------------------------------------------------------
+[AC1-就绪] 破坏：把 duplicate_columns 从 ok 的判定里去掉（app/imports/mapper.py）
+       命令：python -m pytest tests/test_match_columns.py::test_duplicate_columns_block_readiness_without_polluting_unmatched -q   EXIT=1   断言失败=True
+       assert result.missing_required == []
+       >       assert result.ok is False
+       E       assert True is False
+       E        +  where True = MatchResult(matched={'name': '姓名', 'mobile': '手机'}, unmatched=[], duplicate_columns=[' 手机 '], missing_required=[], iss...de='duplicate_header', message="表头 ' 手机 ' 与 '手机' 规范化后相同，只采用先出现的列")], normalized={'姓名': '姓名', '手机': '手机', ' 手机 ': '手机'}).ok
+       tests\test_match_columns.py:217: AssertionError
+       =========================== short test summary info ===========================
+       FAILED tests/test_match_columns.py::test_duplicate_columns_block_readiness_without_polluting_unmatched
+       1 failed in 0.21s
+[变红 OK] AC1-就绪 断言失败，说明检查抓得住
+------------------------------------------------------------------------------
+变红 AC 数：7 / 7

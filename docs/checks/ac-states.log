@@ -1,20 +1,23 @@
 # 字段：AC / 状态项 / 期望值 / 实测值 / 证据文件
 # 由 python tools/selfcheck.py --write 生成，请勿手改
-AC  | 状态项                       | 期望值                     | 实测值                     | 证据文件                                                                            
-----+---------------------------+-------------------------+-------------------------+---------------------------------------------------------------------------------
-AC1 | 带括号说明的表头命中目标字段            | mobile                  | mobile                  | tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field         
-AC1 | 首尾空格表头命中同一字段              | mobile                  | mobile                  | tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field         
-AC1 | 两个写法指向同一目标字段              | True                    | True                    | tests/test_match_columns.py::test_ac1_plain_and_bracket_headers_share_one_field 
-AC1 | 规范化结果一致                   | 联系电话                    | 联系电话                    | tests/test_normalize.py                                                         
-AC2 | 缺必填列出现在 missing_required  | mobile                  | mobile                  | tests/test_match_columns.py::test_ac2_missing_required_lists_field_name         
-AC2 | 未匹配列出现在 unmatched         | 备注                      | 备注                      | tests/test_match_columns.py::test_ac2_unknown_header_goes_to_unmatched          
-AC2 | 必填齐全时 missing_required 条数 | 0                       | 0                       | tests/test_match_columns.py::test_ac2_missing_required_is_empty_when_all_present
-AC3 | 重复登记抛出的异常类型               | MapperAlreadyRegistered | MapperAlreadyRegistered | tests/test_registry.py::test_ac3_duplicate_registration_raises                  
-AC3 | 异常信息含 source_type 与两个类名   | 三个都含                    | 已包含                     | tests/test_registry.py::test_ac3_message_names_both_classes                     
-AC3 | 首次登记的实例仍可取用               | DemoMapper              | DemoMapper              | tests/test_registry.py::test_ac3_first_registration_still_usable_after_failure  
-AC4 | 别名默认命中 mobile             | mobile                  | mobile                  | tests/test_match_columns.py::test_ac4_override_beats_alias                      
-AC4 | override 后命中 company_name | company_name            | company_name            | tests/test_match_columns.py::test_ac4_override_beats_alias                      
-AC4 | override 目标非法时抛异常         | InvalidOverride         | InvalidOverride         | tests/test_match_columns.py::test_ac4_invalid_override_target_raises            
-AC4 | 覆盖写回 import_batch         | {联系电话: email}           | [('联系电话', 'email')]     | tests/test_match_columns.py::test_ac4_override_written_back_to_batch            
-AC5 | README 新增映射器步骤数（上限 10）    | <=10                    | 10                      | tests/test_readme_steps.py::test_ac5_steps_within_ten_lines                     
-AC5 | DemoMapper 别名覆盖率缺口        | 0                       | 0                       | tests/test_registry.py::test_check_coverage_reports_uncovered_fields            
+AC  | 状态项                       | 期望值                     | 实测值                     | 证据文件                                                                                           
+----+---------------------------+-------------------------+-------------------------+------------------------------------------------------------------------------------------------
+AC1 | 带括号说明的表头命中目标字段            | mobile                  | mobile                  | tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field                        
+AC1 | 首尾空格表头命中同一字段              | mobile                  | mobile                  | tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field                        
+AC1 | 两个写法指向同一目标字段              | True                    | True                    | tests/test_match_columns.py::test_ac1_plain_and_bracket_headers_share_one_field                
+AC1 | 规范化结果一致                   | 联系电话                    | 联系电话                    | tests/test_normalize.py                                                                        
+AC1 | 重复列记在 duplicate_columns   |  联系 电话 （ 手机 ）           |  联系 电话 （ 手机 ）           | tests/test_match_columns.py::test_ac1_both_headers_point_to_the_same_target_field              
+AC1 | 重复列不混入 unmatched          | 0                       | 0                       | tests/test_match_columns.py::test_ac1_plain_and_bracket_headers_share_one_field                
+AC1 | 重复列仍阻断就绪（ok）              | False                   | False                   | tests/test_match_columns.py::test_duplicate_columns_block_readiness_without_polluting_unmatched
+AC2 | 缺必填列出现在 missing_required  | mobile                  | mobile                  | tests/test_match_columns.py::test_ac2_missing_required_lists_field_name                        
+AC2 | 未匹配列出现在 unmatched         | 备注                      | 备注                      | tests/test_match_columns.py::test_ac2_unknown_header_goes_to_unmatched                         
+AC2 | 必填齐全时 missing_required 条数 | 0                       | 0                       | tests/test_match_columns.py::test_ac2_missing_required_is_empty_when_all_present               
+AC3 | 重复登记抛出的异常类型               | MapperAlreadyRegistered | MapperAlreadyRegistered | tests/test_registry.py::test_ac3_duplicate_registration_raises                                 
+AC3 | 异常信息含 source_type 与两个类名   | 三个都含                    | 已包含                     | tests/test_registry.py::test_ac3_message_names_both_classes                                    
+AC3 | 首次登记的实例仍可取用               | DemoMapper              | DemoMapper              | tests/test_registry.py::test_ac3_first_registration_still_usable_after_failure                 
+AC4 | 别名默认命中 mobile             | mobile                  | mobile                  | tests/test_match_columns.py::test_ac4_override_beats_alias                                     
+AC4 | override 后命中 company_name | company_name            | company_name            | tests/test_match_columns.py::test_ac4_override_beats_alias                                     
+AC4 | override 目标非法时抛异常         | InvalidOverride         | InvalidOverride         | tests/test_match_columns.py::test_ac4_invalid_override_target_raises                           
+AC4 | 覆盖写回 import_batch         | {联系电话: email}           | [('联系电话', 'email')]     | tests/test_match_columns.py::test_ac4_override_written_back_to_batch                           
+AC5 | README 新增映射器步骤数（上限 10）    | <=10                    | 10                      | tests/test_readme_steps.py::test_ac5_steps_within_ten_lines                                    
+AC5 | DemoMapper 别名覆盖率缺口        | 0                       | 0                       | tests/test_registry.py::test_check_coverage_reports_uncovered_fields                           

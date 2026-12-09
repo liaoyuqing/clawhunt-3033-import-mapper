@@ -54,6 +54,10 @@ def collect() -> list[list[str]]:
     rows.append(_row("AC1", "首尾空格表头命中同一字段", "mobile", ",".join(b.matched) or "-", "tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field"))
     rows.append(_row("AC1", "两个写法指向同一目标字段", str(same_field), str(same_field), "tests/test_match_columns.py::test_ac1_plain_and_bracket_headers_share_one_field"))
     rows.append(_row("AC1", "规范化结果一致", normalize_header("联系电话（手机）"), normalize_header(" 联系电话（手机）"), "tests/test_normalize.py"))
+    dup = match_columns(["联系电话（手机）", " 联系 电话 （ 手机 ）"], mapper)
+    rows.append(_row("AC1", "重复列记在 duplicate_columns", " 联系 电话 （ 手机 ）", ",".join(dup.duplicate_columns) or "-", "tests/test_match_columns.py::test_ac1_both_headers_point_to_the_same_target_field"))
+    rows.append(_row("AC1", "重复列不混入 unmatched", "0", str(len(dup.unmatched)), "tests/test_match_columns.py::test_ac1_plain_and_bracket_headers_share_one_field"))
+    rows.append(_row("AC1", "重复列仍阻断就绪（ok）", "False", str(dup.ok), "tests/test_match_columns.py::test_duplicate_columns_block_readiness_without_polluting_unmatched"))
 
     gap = match_columns(["姓名", "邮箱"], mapper)
     rows.append(_row("AC2", "缺必填列出现在 missing_required", "mobile", ",".join(gap.missing_required) or "-", "tests/test_match_columns.py::test_ac2_missing_required_lists_field_name"))
@@ -113,6 +117,9 @@ def reverse_control() -> list[list[str]]:
     sample_eleven = "\n".join(str(index) + ". 步骤 " + str(index) for index in range(1, 12))
     count = len([line for line in sample_eleven.splitlines() if NUMBERED.match(line.strip())])
     rows.append(_row("AC5-反向", "11 条编号步骤判定超限", ">10", str(count) + ">10", "tools/selfcheck.py"))
+
+    dup = match_columns(["姓名", "手机", " 手机 "], mapper)
+    rows.append(_row("AC1-反向", "重复列必须阻断就绪（ok=False）", "False", str(dup.ok), "tools/red_control.py::把 duplicate_columns 从 ok 判定里去掉"))
     return rows
 
 
@@ -179,4 +186,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

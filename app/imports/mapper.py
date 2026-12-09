@@ -101,22 +101,28 @@ class CheckItem:
 
 @dataclass
 class MatchResult:
-    """列名匹配结果，三段式输出。"""
+    """列名匹配结果。
+
+    ``unmatched`` 只放**确实没落到目标字段**的列（没有对应字段，或目标字段已被前面的列占用）；
+    归一后与已选列重复的第二种写法单独记在 ``duplicate_columns``。
+    """
 
     matched: dict[str, str] = field(default_factory=dict)
     unmatched: list[str] = field(default_factory=list)
+    duplicate_columns: list[str] = field(default_factory=list)
     missing_required: list[str] = field(default_factory=list)
     issues: list[Issue] = field(default_factory=list)
     normalized: dict[str, str] = field(default_factory=dict)
 
     @property
     def ok(self) -> bool:
-        """表头无未匹配列且必填字段齐全时为真。"""
-        return not self.unmatched and not self.missing_required
+        """无未匹配列、无重复列且必填字段齐全时为真；重复列同样阻断。"""
+        return not self.unmatched and not self.missing_required and not self.duplicate_columns
 
     def summary(self) -> str:
         return (
             f"matched={len(self.matched)} unmatched={len(self.unmatched)} "
+            f"duplicate={len(self.duplicate_columns)} "
             f"missing_required={len(self.missing_required)} issues={len(self.issues)}"
         )
 
@@ -358,7 +364,10 @@ def match_columns(
     """把原始表头匹配到目标字段。
 
     优先级：批次级 ``mapping_override``（原始列名精确命中，其次规范化命中）高于别名，
-    别名高于目标字段本名。输出 ``matched`` / ``unmatched`` / ``missing_required`` 三类结果。
+    别名高于目标字段本名。输出 ``matched`` / ``unmatched`` / ``duplicate_columns`` / ``missing_required``。
+
+    归一后与已选列同形的第二种写法记在 ``duplicate_columns`` 并附 ``duplicate_header`` warning：
+    它指向的是**同一个**目标字段，不是"没匹配上"；但仍阻断 ``ok``，避免同一字段被两列重复写入。
     """
     alias_index, conflicts = build_alias_index(mapper)
     field_names = set(mapper.field_names)
@@ -403,7 +412,7 @@ def match_columns(
                     message=f"表头 {raw_header!r} 与 {seen[normalized]!r} 规范化后相同，只采用先出现的列",
                 )
             )
-            result.unmatched.append(raw_header)
+            result.duplicate_columns.append(raw_header)
             continue
         seen[normalized] = raw_header
 

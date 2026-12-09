@@ -66,6 +66,22 @@ MUTATIONS = [
         "\n11. 注入的第 11 条步骤。\n\n## 列名匹配与批次覆盖\n",
         "tests/test_readme_steps.py::test_ac5_steps_within_ten_lines",
     ),
+    (
+        "AC1",
+        "把重复列又塞回 unmatched",
+        "app/imports/mapper.py",
+        "            result.duplicate_columns.append(raw_header)\n",
+        "            result.unmatched.append(raw_header)\n",
+        "tests/test_match_columns.py::test_ac1_plain_and_bracket_headers_share_one_field",
+    ),
+    (
+        "AC1-就绪",
+        "把 duplicate_columns 从 ok 的判定里去掉",
+        "app/imports/mapper.py",
+        "        return not self.unmatched and not self.missing_required and not self.duplicate_columns\n",
+        "        return not self.unmatched and not self.missing_required\n",
+        "tests/test_match_columns.py::test_duplicate_columns_block_readiness_without_polluting_unmatched",
+    ),
 ]
 
 

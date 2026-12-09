@@ -36,16 +36,32 @@ def test_ac1_plain_and_bracket_headers_share_one_field(mapper: DemoMapper) -> No
     """「联系电话（手机）」与「 联系 电话 （ 手机 ）」规范化后同形，落在同一个 mobile 上。"""
     result = match_columns(["联系电话（手机）", " 联系 电话 （ 手机 ）"], mapper)
     assert result.matched == {"mobile": "联系电话（手机）"}
-    assert result.unmatched == [" 联系 电话 （ 手机 ）"]
+    assert result.duplicate_columns == [" 联系 电话 （ 手机 ）"]
+    assert result.unmatched == []
     assert result.normalized[" 联系 电话 （ 手机 ）"] == result.normalized["联系电话（手机）"]
     assert any(issue.code == "duplicate_header" for issue in result.issues)
+    assert not result.ok
+
+
+def test_ac1_both_headers_point_to_the_same_target_field(mapper: DemoMapper) -> None:
+    """两个表头归一后同形，必须落到同一个目标字段 mobile。"""
+    result = match_columns(["联系电话（手机）", " 联系 电话 （ 手机 ）"], mapper)
+    # 只有一个目标字段被占用，且它就是 mobile
+    assert list(result.matched) == ["mobile"]
+    # 两个原始表头归一后完全相同
+    assert result.normalized["联系电话（手机）"] == result.normalized[" 联系 电话 （ 手机 ）"]
+    # 重复的是"同一列的两种写法"，不是"没匹配上"
+    assert result.unmatched == []
+    assert result.duplicate_columns == [" 联系 电话 （ 手机 ）"]
 
 
 def test_two_distinct_headers_on_one_target_take_the_first(mapper: DemoMapper) -> None:
-    """两个不同写法都指向 mobile 时取第一个，第二个记 warning 而不是静默覆盖。"""
+    """两个**不同**写法经别名都指向 mobile 时取第一个，第二个记 warning 而不是静默覆盖。"""
     result = match_columns(["联系电话", "手机号"], mapper)
     assert result.matched == {"mobile": "联系电话"}
+    # 这两个表头归一后不同，但都命中同一目标字段 -> duplicate_target，不是 duplicate_header
     assert result.unmatched == ["手机号"]
+    assert result.duplicate_columns == []
     dup = [i for i in result.issues if i.code == "duplicate_target"]
     assert len(dup) == 1 and dup[0].field == "mobile"
 
@@ -181,13 +197,24 @@ def test_every_header_lands_in_matched_or_unmatched(mapper: DemoMapper) -> None:
 def test_duplicate_header_counted_once(mapper: DemoMapper) -> None:
     result = match_columns(["姓名", " 姓名 "], mapper)
     assert result.matched == {"name": "姓名"}
-    assert result.unmatched == [" 姓名 "]
+    assert result.duplicate_columns == [" 姓名 "]
+    assert result.unmatched == []
     assert any(issue.code == "duplicate_header" for issue in result.issues)
 
 
 def test_match_result_summary_counts(mapper: DemoMapper) -> None:
     result = match_columns(["姓名", "备注"], mapper)
-    assert result.summary() == "matched=1 unmatched=1 missing_required=1 issues=1"
+    assert result.summary() == "matched=1 unmatched=1 duplicate=0 missing_required=1 issues=1"
+
+
+def test_duplicate_columns_block_readiness_without_polluting_unmatched(mapper: DemoMapper) -> None:
+    """重复列单独可观测（duplicate_columns）且仍然阻断就绪（ok 为 False）。"""
+    result = match_columns(["姓名", "手机", " 手机 "], mapper)
+    assert result.matched == {"name": "姓名", "mobile": "手机"}
+    assert result.unmatched == []
+    assert result.duplicate_columns == [" 手机 "]
+    assert result.missing_required == []
+    assert result.ok is False
 
 
 def test_match_columns_accepts_generator(mapper: DemoMapper) -> None:

@@ -1,9 +1,10 @@
 # 字段：AC / 状态项 / 期望值 / 实测值 / 证据文件
 # 由 python tools/selfcheck.py --write 生成，请勿手改
-AC     | 状态项                          | 期望值               | 实测值               | 证据文件              
--------+------------------------------+-------------------+-------------------+-------------------
-AC4-反向 | 非法 override 必须变红             | 抛 InvalidOverride | 抛 InvalidOverride | tools/selfcheck.py
-AC2-反向 | 全表头都不匹配时 missing_required 变红 | 2                 | 2                 | tools/selfcheck.py
-AC1-反向 | 无语义表头不会被误配                   | 0                 | 0                 | tools/selfcheck.py
-自检-反向  | 别名漏覆盖字段被 check_coverage 抓出   | mobile            | mobile            | tools/selfcheck.py
-AC5-反向 | 11 条编号步骤判定超限                 | >10               | 11>10             | tools/selfcheck.py
+AC     | 状态项                          | 期望值               | 实测值               | 证据文件                                                
+-------+------------------------------+-------------------+-------------------+-----------------------------------------------------
+AC4-反向 | 非法 override 必须变红             | 抛 InvalidOverride | 抛 InvalidOverride | tools/selfcheck.py                                  
+AC2-反向 | 全表头都不匹配时 missing_required 变红 | 2                 | 2                 | tools/selfcheck.py                                  
+AC1-反向 | 无语义表头不会被误配                   | 0                 | 0                 | tools/selfcheck.py                                  
+自检-反向  | 别名漏覆盖字段被 check_coverage 抓出   | mobile            | mobile            | tools/selfcheck.py                                  
+AC5-反向 | 11 条编号步骤判定超限                 | >10               | 11>10             | tools/selfcheck.py                                  
+AC1-反向 | 重复列必须阻断就绪（ok=False）          | False             | False             | tools/red_control.py::把 duplicate_columns 从 ok 判定里去掉

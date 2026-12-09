@@ -239,3 +239,25 @@ def test_store_is_per_instance(mapper: DemoMapper) -> None:
     assert len(other.store) == 0
     shared = DemoMemberStore()
     assert len(DemoMapper(shared).store) == 0
+
+
+def test_upsert_is_serialized_by_store_lock(mapper: DemoMapper) -> None:
+    """同一自然键并发 upsert 只产生一行：一把锁包住"读 -> 判 -> 写"。"""
+    import threading as _threading
+
+    results: list[str] = []
+    start = _threading.Barrier(8)
+
+    def worker() -> None:
+        start.wait()
+        record = mapper.upsert(None, {"name": "张一鸣", "mobile": "13800138000"})
+        results.append(record.op)
+
+    threads = [_threading.Thread(target=worker) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(mapper.store) == 1
+    assert results.count("insert") == 1
+    assert results.count("update") == 7
