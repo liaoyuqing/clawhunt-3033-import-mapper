@@ -29,7 +29,7 @@ python -m venv .venv
 python -m pytest -q
 ```
 
-预期输出末行：`92 passed in 0.26s`（实测值见 `docs/checks/pytest.log`，条数以该日志为准）。
+预期输出末行：`92 passed in <秒>`，退出码 0（实测末行与耗时见 `docs/checks/pytest.log`，条数以该日志为准）。
 只跑某一类用例：
 
 ```bash
