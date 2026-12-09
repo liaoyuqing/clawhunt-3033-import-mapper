@@ -1,0 +1,16 @@
+[project]
+name = "clawhunt-3033-import-mapper"
+version = "0.1.0"
+description = "导入框架：映射器插件基类、注册表与列名别名匹配"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+junit_family = "xunit2"
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"

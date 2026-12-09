@@ -1,0 +1,63 @@
+﻿反向对照：改坏实现后跑真实 pytest，确认对应 AC 用例会红
+==============================================================================
+[AC1] 破坏：把五步规范化退化成只去首尾空格（app/imports/mapper.py）
+       命令：python -m pytest tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field -q   EXIT=1   断言失败=True
+       E
+       E         Right contains 1 more item:
+       E         {'mobile': '联系电话（手机）'}
+       E         Use -v to get more diff
+       tests\test_match_columns.py:30: AssertionError
+       =========================== short test summary info ===========================
+       FAILED tests/test_match_columns.py::test_ac1_bracket_header_matches_same_field
+       1 failed in 0.62s
+[变红 OK] AC1 断言失败，说明检查抓得住
+------------------------------------------------------------------------------
+[AC2] 破坏：让 missing_required 永远为空（app/imports/mapper.py）
+       命令：python -m pytest tests/test_match_columns.py::test_ac2_missing_required_lists_field_name -q   EXIT=1   断言失败=True
+       E       AssertionError: assert [] == ['mobile']
+       E
+       E         Right contains one more item: 'mobile'
+       E         Use -v to get more diff
+       tests\test_match_columns.py:64: AssertionError
+       =========================== short test summary info ===========================
+       FAILED tests/test_match_columns.py::test_ac2_missing_required_lists_field_name
+       1 failed in 0.61s
+[变红 OK] AC2 断言失败，说明检查抓得住
+------------------------------------------------------------------------------
+[AC3] 破坏：去掉注册表的重复登记检查（app/imports/mapper.py）
+       命令：python -m pytest tests/test_registry.py::test_ac3_duplicate_registration_raises -q   EXIT=1   断言失败=True
+       class DuplicateDemoMapper(DemoMapper):
+       source_type = "demo_member_roster"
+       >       with pytest.raises(MapperAlreadyRegistered) as excinfo:
+       E       Failed: DID NOT RAISE <class 'app.imports.mapper.MapperAlreadyRegistered'>
+       tests\test_registry.py:78: Failed
+       =========================== short test summary info ===========================
+       FAILED tests/test_registry.py::test_ac3_duplicate_registration_raises - Faile...
+       1 failed in 0.61s
+[变红 OK] AC3 断言失败，说明检查抓得住
+------------------------------------------------------------------------------
+[AC4] 破坏：让别名永远压过批次级 override（app/imports/mapper.py）
+       命令：python -m pytest tests/test_match_columns.py::test_ac4_override_beats_alias -q   EXIT=1   断言失败=True
+       overridden = match_columns(["联系电话", "姓名"], mapper, {"联系电话": "company_name"})
+       >       assert overridden.matched["company_name"] == "联系电话"
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+       E       KeyError: 'company_name'
+       tests\test_match_columns.py:98: KeyError
+       =========================== short test summary info ===========================
+       FAILED tests/test_match_columns.py::test_ac4_override_beats_alias - KeyError:...
+       1 failed in 0.73s
+[变红 OK] AC4 断言失败，说明检查抓得住
+------------------------------------------------------------------------------
+[AC5] 破坏：往 README 步骤里注入第 11 条（README.md）
+       命令：python -m pytest tests/test_readme_steps.py::test_ac5_steps_within_ten_lines -q   EXIT=1   断言失败=True
+       >       assert len(steps) <= 10, f"新增映射器步骤为 {len(steps)} 条，超过 10 条上限"
+       E       AssertionError: 新增映射器步骤为 11 条，超过 10 条上限
+       E       assert 11 <= 10
+       E        +  where 11 = len(['1. 在 `app/imports/mappers/` 新建模块，例如 `contract.py`。', '2. 继承 `BaseMapper`，写 `source_type`（唯一，如 `contract_ledger`）与 `v...名（带括号说明的写法也可以直接写）。', '5. 实现 `map_row`：把原始行投影成目标字段字典，键缺省填 `None`。', '6. 实现 `clean`：返回 `(清洗后的字典, 问题列表)`，只做可机械化的规整。', ...])
+       tests\test_readme_steps.py:50: AssertionError
+       =========================== short test summary info ===========================
+       FAILED tests/test_readme_steps.py::test_ac5_steps_within_ten_lines - Assertio...
+       1 failed in 1.23s
+[变红 OK] AC5 断言失败，说明检查抓得住
+------------------------------------------------------------------------------
+变红 AC 数：5 / 5
