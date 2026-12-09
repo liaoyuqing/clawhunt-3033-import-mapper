@@ -55,16 +55,18 @@ python -m pytest tests/test_readme_steps.py -q       # AC5 文档步骤数
 
 ## 新增一个映射器
 
-1. 在 `app/imports/mappers/` 新建模块，例如 `contract.py`。
-2. 继承 `BaseMapper`，写 `source_type`（唯一，如 `contract_ledger`）与 `version`。
-3. 用 `TargetField(名, FieldType.X, 是否必填, 中文说明)` 声明 `target_fields`。
-4. 在 `column_aliases` 里为目标字段列出原始列名别名（带括号说明的写法也可以直接写）。
-5. 实现 `map_row`：把原始行投影成目标字段字典，键缺省填 `None`。
-6. 实现 `clean`：返回 `(清洗后的字典, 问题列表)`，只做可机械化的规整。
-7. 实现 `validate`：必填缺失用 `Severity.ERROR`，可疑值用 `Severity.WARNING`。
-8. 实现 `natural_key` 与 `upsert`：自然键须与业务表唯一索引一致，`upsert` 返回 `ChangeRecord`。
-9. 实现 `reconcile`：返回本来源专属的 `CheckItem` 列表，至少含必填列覆盖与重复自然键数。
-10. 在 `app/imports/mappers/__init__.py` 里 import 该模块（导入即注册），再照 `tests/test_demo_mapper.py` 补一组用例。
+10 步对应 `BaseMapper` 的 10 个契约成员，一步一个：
+
+1. `source_type`：在 `app/imports/mappers/` 新建模块（如 `contract.py`），继承 `BaseMapper` 并写唯一来源类型，如 `contract_ledger`。
+2. `version`：写映射器版本号（如 `1.0.0`），字段契约变更时递增。
+3. `target_fields`：用 `TargetField(字段名, FieldType.X, 是否必填, 中文说明)` 逐条声明字段契约。
+4. `column_aliases`：为目标字段列出原始列名别名列表，键必须是已声明字段名，带括号说明的写法可直接写。
+5. `map_row(raw)`：把原始行投影成目标字段字典，键缺省填 `None`。
+6. `clean(mapped)`：返回 `(清洗后的字典, 问题列表)`，只做可机械化的规整。
+7. `validate(cleaned)`：必填缺失用 `Severity.ERROR`，可疑值用 `Severity.WARNING`。
+8. `natural_key(cleaned)`：返回幂等用的自然键，须与业务表唯一索引一致。
+9. `upsert(session, cleaned)`：写入业务表并返回 `ChangeRecord`，`session` 按 SQLAlchemy `Session` 语义。
+10. `reconcile(batch)`：返回本来源专属的 `CheckItem` 列表；再在 `app/imports/mappers/__init__.py` 里 import 该模块（导入即注册），并照 `tests/test_demo_mapper.py` 补一组用例。
 
 ## 列名匹配与批次覆盖
 
